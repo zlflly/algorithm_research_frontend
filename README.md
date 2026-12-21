@@ -2,6 +2,8 @@
 
 **[本地演示指南（Windows / Linux，CPU）](docs/audioshield/demo.md)** · [直接听原音](public/samples/audioshield/input.wav) · [官方权重输出](public/samples/audioshield/official.wav) · [重训输出](public/samples/audioshield/retrained.wav)
 
+**演示只需要这个仓库链接。** 首次启动后端时，会从[本仓库的 Release](https://github.com/zlflly/algorithm_research_frontend/releases/download/audioshield-weights-v1/AudioShield-demo-weights.zip) 自动下载并校验三份权重（约 152 MiB）。安装依赖并完成首次启动后，可以断网演示两种模式。
+
 ## 1. 小组与项目
 
 | 信息 | 内容 |
@@ -26,7 +28,7 @@
 
 | 工作 | 完成情况与证据 |
 | --- | --- |
-| 官方预训练复现、48 万步重训及迁移评测 | 已完成离线实验，见[汇总结果](docs/audioshield/result_audit.json)。此仓库提供推理和展示，未包含训练数据和权重。 |
+| 官方预训练复现、48 万步重训及迁移评测 | 已完成离线实验，见[汇总结果](docs/audioshield/result_audit.json)。此仓库提供推理和展示，权重随本仓库 Release 分发，不含训练数据。 |
 | 单条语音推理 | [inference.py](algorithms/audioshield/inference.py) 实现格式检查、重采样、扰动切换及 WAV 导出。固定说话人 ID 0 与随机种子 1234，按输入长度裁剪。 |
 | 平台接入 | [方法配置](public/methods/audioshield.json) 已加入[索引](public/methods/index.json)。[本机服务](algorithms/audioshield/server.py) 接收表单、执行 CPU 推理、返回可试听和下载的音频。 |
 
@@ -56,7 +58,7 @@ python -m pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/
 python -m pip install -r requirements.txt
 ```
 
-按[权重准备步骤](docs/audioshield/demo.md#weights)将 [Zenodo](https://zenodo.org/records/14711220) 的 VITS 放到 `weights/pretrained/vits/pretrained_vctk.pth`，将[官方扰动](https://raw.githubusercontent.com/WeifeiJin/AudioShield/d4df96bfc2f2a78bb2b8d8e1858b7406cb824e8e/LS-TUAP.pth) 放到 `weights/LS-TUAP.pth`。重训演示另需本组的 `weights/results/step3_training_full/final.pth`。可用环境变量 `AUDIOSHIELD_WEIGHTS` 指定同样结构的权重根目录。
+[启动程序](algorithms/audioshield/demo_weights.py) 自动将 [VITS](https://zenodo.org/records/14711220)、[官方扰动](https://github.com/WeifeiJin/AudioShield/blob/d4df96bfc2f2a78bb2b8d8e1858b7406cb824e8e/LS-TUAP.pth) 和本组 48 万步重训扰动安装到 `algorithms/audioshield/weights/`。默认无需手动放置文件。离线拷贝、目录结构和自定义路径见[权重说明](docs/audioshield/demo.md#weights)。
 
 ## 6. 启动与运行
 

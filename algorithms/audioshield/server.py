@@ -2,10 +2,8 @@
 import asyncio
 import json
 import logging
-import os
 import secrets
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 import torch
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile, File, Form
@@ -15,7 +13,8 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from inference import AudioShield, PERTURBATIONS, ROOT, decode_wav
+from demo_weights import weights_directory
+from inference import AudioShield, PERTURBATIONS, decode_wav
 
 MAX_BYTES = 2 * 1024 * 1024
 TTL_SECONDS = 600
@@ -25,7 +24,7 @@ MAX_RESULTS = 64
 @asynccontextmanager
 async def lifespan(app):
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    directory = Path(os.environ.get("AUDIOSHIELD_WEIGHTS", ROOT / "weights"))
+    directory = weights_directory()
     app.state.engine = AudioShield(directory)
     app.state.busy = asyncio.Lock()
     app.state.results = {}

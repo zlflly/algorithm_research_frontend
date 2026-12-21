@@ -30,7 +30,7 @@
         {"value": "official", "label": "官方预训练"},
         {"value": "retrained", "label": "本组重训 · 48 万步"}
       ],
-      "help": "本组重训选项需在服务端另行安装 final.pth。"
+      "help": "首次启动本机服务时自动下载两套权重，之后可离线使用。"
     }
   ],
   "examples": [

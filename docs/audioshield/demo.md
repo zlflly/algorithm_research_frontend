@@ -1,6 +1,6 @@
 # 在本机演示 AudioShield
 
-第一次建议先跑通官方权重。电脑有显卡也按下面的 CPU 步骤操作，无需 CUDA。**只想先听效果时，完成第 1 步即可。要处理新录音，继续完成第 2–4 步。** 安装和下载权重需要联网，准备好后可断网演示。
+只需拿到本仓库，首次启动后端会自动下载官方和本组重训权重。电脑有显卡也按下面的 CPU 步骤操作，无需 CUDA。**只想先听效果时，完成第 1 步即可。要处理新录音，继续完成第 2–4 步。** 安装和下载权重需要联网，准备好后可断网演示。
 
 ## 1. 拿到仓库，打开页面
 
@@ -38,13 +38,11 @@ python3 -m venv .venv
 ```
 
 <a id="weights"></a>
-## 3. 准备权重
+## 3. 权重自动安装，无需额外操作
 
-仓库不含模型和数据集。若同伴已给你整理好的 `weights` 文件夹，直接复制到 `algorithms/audioshield/` 下，核对下方目录即可。自行下载时按以下顺序操作。
+**正常联网时直接执行第 4 步。** 后端第一次启动将从[本仓库的 Release](https://github.com/zlflly/algorithm_research_frontend/releases/tag/audioshield-weights-v1) 下载约 152 MiB，校验压缩包和模型文件的 SHA-256，再放入下方目录。文件齐全后，后续启动会直接使用本地缓存。请提前联网试跑一次，再去离线环境演示。
 
-1. 打开 [Zenodo 的预训练文件](https://zenodo.org/records/14711220)，下载 `pretrained_models.zip`（约 1.1 GB）。解压后取出 `vits/pretrained_vctk.pth`，放在下方对应位置。
-2. 下载 [LS-TUAP.pth](https://raw.githubusercontent.com/WeifeiJin/AudioShield/d4df96bfc2f2a78bb2b8d8e1858b7406cb824e8e/LS-TUAP.pth)，保留原文件名。前两个文件足够运行官方模式。
-3. 需要实时演示本组重训时，向项目组取得 48 万步的 `final.pth`。没有这个文件时，仍可试听重训样例。不要用官方文件改名代替。
+如果演示电脑无法访问 GitHub，可在另一台电脑从同一仓库[下载权重包](https://github.com/zlflly/algorithm_research_frontend/releases/download/audioshield-weights-v1/AudioShield-demo-weights.zip)。将压缩包中整个 `weights` 文件夹解压到 `algorithms/audioshield/`，使它与 `server.py` 同级。GitHub 的 Code → Download ZIP 只包含源码，权重包位于 Releases。Python 和 npm 依赖也需在断网前装好。
 
 ```text
 algorithms/audioshield/
@@ -53,10 +51,10 @@ algorithms/audioshield/
 └── weights/
     ├── LS-TUAP.pth
     ├── pretrained/vits/pretrained_vctk.pth
-    └── results/step3_training_full/final.pth   （可选）
+    └── results/step3_training_full/final.pth
 ```
 
-服务启动时会核对[三个文件的 SHA-256](../../algorithms/audioshield/inference.py)。若已有同样结构的外部目录，可以把环境变量 `AUDIOSHIELD_WEIGHTS` 设为包含 `LS-TUAP.pth` 的目录，无需再复制。
+服务启动时会核对[三个文件的 SHA-256](../../algorithms/audioshield/inference.py)。若已有同样结构的外部目录，可以把环境变量 `AUDIOSHIELD_WEIGHTS` 设为包含 `LS-TUAP.pth` 的目录，设置后将跳过自动下载。仅在使用已有外部权重时设置该变量。
 
 ## 4. 启动并检查服务
 
@@ -74,7 +72,7 @@ algorithms/audioshield/
 .venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 18793
 ```
 
-浏览器打开 [服务自检](http://127.0.0.1:18793/health)。看到 `"weights":["official"]` 就能实时演示官方模式。若还显示 `"retrained"`，两套权重都可用。新增或替换权重后要重启终端 B 中的服务。
+浏览器打开 [服务自检](http://127.0.0.1:18793/health)。正常应看到 `"weights":["official","retrained"]`，说明两种模式都能实时演示。自定义权重目录只有官方模型时会显示 `"weights":["official"]`。新增或替换权重后要重启终端 B 中的服务。
 
 ## 5. 现场演示顺序
 
@@ -89,8 +87,8 @@ algorithms/audioshield/
 | 现象 | 处理办法 |
 | --- | --- |
 | 页面能播放样例，点击处理却失败 | 在同一台电脑打开自检链接。检查终端 B 是否启动成功、端口是否为 18793。页面请用 127.0.0.1:5173，避免使用局域网地址。 |
-| 找不到文件或校验失败 | 核对层级及文件名，检查有无多套一层目录、网页另存为的 HTML 或未下载完整的文件。检查是否设置了旧的 `AUDIOSHIELD_WEIGHTS`。 |
-| 重训模式返回 503 | 改选官方模式，或补齐本组 final.pth 并重启后端。 |
+| 找不到文件或校验失败 | 按第 3 步重新下载并解压完整权重包，核对目录层级。检查是否设置了旧的 `AUDIOSHIELD_WEIGHTS`。 |
+| 重训模式返回 503 | 检查自定义目录是否缺少 final.pth，取消自定义路径后重启即可自动安装。 |
 | 413 / 422 | 缩短音频并重新导出为 16 位 PCM WAV。直接改扩展名无效。 |
 | 429 或结果已过期 | 等上一条计算完成再试。结果只在内存保留最多 10 分钟或最近 64 份，过期后重新处理。 |
 | 端口冲突 | 先关闭自己先前启动的同一服务。后端换端口需同步修改[方法配置](../../public/methods/audioshield.json)中的 endpoint。前端还可用 4173 端口。 |
