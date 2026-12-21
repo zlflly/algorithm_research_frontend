@@ -62,6 +62,8 @@ python -m pip install -r requirements.txt
 
 ## 6. 启动与运行
 
+Linux 安装好前后端依赖及 `tmux`、`curl`、`ss`、`flock` 后，可在仓库根目录运行 `./start.sh` 启动后台服务。每次运行脚本都会检查前端 4173 端口、后端 18793 端口，并恢复已退出的服务。执行 `./start.sh --restart` 可强制重启两项服务。启动后打开 [AudioShield 方法页](http://127.0.0.1:4173/#/methods/audioshield)，用 `tmux attach -t algorithm-research-frontend` 查看运行日志。
+
 在已激活环境的后端目录运行以下命令，保持终端开启。
 
 ```bash
